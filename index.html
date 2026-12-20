@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una sorpresa navideña</title>
+<style>
+:root{--red:#b72d35;--green:#176044;--gold:#f4c95d;--cream:#fff8e9;--ink:#26352f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at 15% 10%,#fff 0 2px,transparent 3px),linear-gradient(145deg,#0c4938,#092e29 70%,#061f20);background-size:38px 38px,auto;overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff 99%,transparent),radial-gradient(2px 2px at 80px 110px,#fff 99%,transparent),radial-gradient(3px 3px at 150px 70px,#fff 99%,transparent);background-size:190px 150px;animation:snow 12s linear infinite}
+@keyframes snow{to{background-position:0 150px,0 150px,0 150px}}
+.wrap{width:min(920px,calc(100% - 28px));margin:32px auto;position:relative}
+.panel{background:var(--cream);border:5px solid var(--gold);border-radius:24px;padding:clamp(20px,4vw,38px);box-shadow:0 18px 55px #0006;position:relative;overflow:hidden}
+header{text-align:center;margin-bottom:20px}
+h1{font-family:Georgia,serif;color:var(--red);font-size:clamp(2rem,6vw,3.2rem);margin:4px 0}
+.subtitle{margin:0;color:#557064}
+.santa{position:absolute;right:18px;top:12px;font-size:clamp(2.6rem,7vw,4.4rem);animation:float 2.8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px) rotate(4deg)}}
+.garland{font-size:1.3rem;letter-spacing:.25em;color:var(--green)}
+.screen{display:none}.screen.active{display:block}
+.welcome{text-align:center;padding:20px 8px 10px}
+.welcome h2{font-size:1.65rem;color:var(--green)}
+.message{font-size:1.12rem;line-height:1.6;max-width:600px;margin:12px auto 24px}
+button{border:0;border-radius:999px;padding:13px 22px;background:var(--red);color:white;font-weight:750;font-size:1rem;cursor:pointer;box-shadow:0 4px 0 #7f1e27;transition:transform .15s}
+button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px);box-shadow:none}
+button.secondary{background:var(--green);box-shadow:0 4px 0 #0c3a2a}
+.gamegrid{display:grid;grid-template-columns: minmax(220px,.85fr) 1.15fr;gap:22px;align-items:center}
+.figurebox{background:#e8f0e8;border-radius:18px;padding:12px;min-height:250px;display:grid;place-items:center}
+svg{width:min(100%,300px);height:250px}
+.gallows{fill:none;stroke:#80552e;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+figure{stroke:var(--red);stroke-width:6;stroke-linecap:round;fill:none}
+.face{stroke:var(--red);stroke-width:4;fill:none}
+.word{display:flex;justify-content:center;gap:clamp(5px,1.5vw,12px);flex-wrap:wrap;margin:20px 0}
+.slot{width:clamp(23px,5vw,42px);height:48px;border-bottom:4px solid var(--green);display:grid;place-items:center;font-size:clamp(1.2rem,4vw,2rem);font-weight:800;color:var(--green)}
+.hint{text-align:center;background:#fff0c8;border-radius:12px;padding:10px;margin:12px 0}
+.stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-weight:700;color:var(--green)}
+.keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:18px auto;max-width:500px}
+.key{border-radius:10px;background:#fff;border:2px solid #d7dfd2;color:var(--ink);padding:10px 2px;box-shadow:none}
+.key:disabled{opacity:.35;cursor:default;transform:none}
+.status{text-align:center;min-height:28px;font-weight:700;color:var(--red)}
+.actions{text-align:center;margin-top:10px}
+.result{text-align:center;padding:28px 10px}
+.result h2{color:var(--green);font-size:2rem}
+.small{font-size:.88rem;color:#60766b}
+footer{text-align:center;color:#e8f3eb;font-size:.82rem;padding:15px}
+.sleigh{display:inline-block;animation:fly 9s linear infinite;position:absolute;left:-100px;top:0;font-size:2rem;pointer-events:none}
+@keyframes fly{0%{transform:translateX(-100px)}100%{transform:translateX(calc(100vw + 180px))}}
+@media(max-width:650px){.gamegrid{grid-template-columns:1fr}.figurebox{min-height:205px}svg{height:205px}.keyboard{grid-template-columns:repeat(7,1fr)}.santa{opacity:.65}}
+</style>
+</head>
+<body>
+<div class="snow"></div><div class="sleigh" aria-hidden="true">🎅🛷</div>
+<main class="wrap"><section class="panel">
+<div class="santa" aria-hidden="true">🎅</div>
+<header><div class="garland">✦ ❄ ✦ ❄ ✦</div><h1>Un desafío navideño</h1><p class="subtitle">Una pequeña misión para descubrir una sorpresa</p></header>
+
+<section id="welcome" class="screen active welcome">
+  <div style="font-size:3rem">🎁</div>
+  <h2 id="welcomeTitle">¡Hola!</h2>
+  <p class="message" id="welcomeMessage">La Navidad trae regalos… pero primero tendrás que resolver un pequeño misterio.</p>
+  <p class="small">¿Te animás a descubrir quién está detrás de esta sorpresa?</p>
+  <button id="start">¡Aceptar el desafío! 🎄</button>
+</section>
+
+<section id="game" class="screen">
+  <div class="hint" id="hint">🎄 Descubrí la palabra antes de que se terminen los intentos.</div>
+  <div class="gamegrid">
+    <div class="figurebox">
+      <svg viewBox="0 0 260 250" role="img" aria-label="Dibujo sencillo del muñeco de nieve del juego">
+        <path class="gallows" d="M35 225 H225 M70 225 V25 H175 V48"/>
+        <path class="gallows" d="M70 25 L95 25"/>
+        <g id="person" style="display:none">
+          <circle class="face" cx="175" cy="73" r="23"/>
+          <path class="face" d="M166 70h2 M182 70h2 M169 83q6 5 12 0"/>
+          <path class="face" d="M175 96 V157 M175 112 L145 135 M175 112 L205 135 M175 157 L151 195 M175 157 L199 195" style="display:none"/>
+        </g>
+        <g id="softFigure">
+          <circle cx="175" cy="76" r="22" fill="#fff" stroke="#b72d35" stroke-width="5"/>
+          <path d="M161 70h4 M184 70h4 M168 83q7 5 14 0" stroke="#b72d35" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M154 53q21-19 42 0l-5 5h-32z" fill="#b72d35"/>
+          <circle cx="175" cy="43" r="8" fill="#b72d35"/>
+          <path d="M175 100v53 M175 115l-28 17 M175 115l28 17 M175 153l-22 38 M175 153l22 38" stroke="#176044" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <circle cx="175" cy="111" r="3" fill="#f4c95d"/><circle cx="175" cy="127" r="3" fill="#f4c95d"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="stats"><span>❤️ Intentos: <b id="left">6</b></span><span>🔤 Letras: <b id="used">0</b></span></div>
+      <div class="word" id="word"></div>
+      <p class="status" id="status" aria-live="polite">Elegí una letra para empezar.</p>
+      <div class="keyboard" id="keyboard"></div>
+    </div>
+  </div>
+  <div class="actions"><button class="secondary" id="musicToggle">♫ Activar villancico</button></div>
+</section>
+
+<section id="result" class="screen result">
+  <div id="resultIcon" style="font-size:4rem">🎉</div>
+  <h2 id="resultTitle">¡Lo lograste!</h2>
+  <p class="message" id="resultMessage"></p>
+  <button id="again">Volver a jugar</button>
+</section>
+</section><footer>Hecho con espíritu navideño ✨</footer></main>
+<script>
+(() => {
+ const params = new URLSearchParams(location.search);
+ const recipient = params.get('destinatario') || params.get('para') || '¡Hola!';
+ const secretRaw = params.get('palabra') || 'FELIPE';
+ const maxTriesRaw = Number.parseInt(params.get('intentos') || '6',10);
+ const maxTries = Number.isFinite(maxTriesRaw) ? Math.min(15,Math.max(1,maxTriesRaw)) : 6;
+ const secret = secretRaw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleUpperCase('es').replace(/[^A-ZÑ]/g,'');
+ const letters = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+ let guessed = new Set(), remaining = maxTries, audioCtx=null, musicTimer=null, noteIndex=0;
+ const $ = id => document.getElementById(id);
+ $('welcomeTitle').textContent = `¡Hola, ${recipient}!`;
+ $('welcomeMessage').textContent = `La Navidad trae regalos… pero primero tendrás que resolver un pequeño misterio. Hay una palabra escondida y ${maxTries} ${maxTries===1?'intento':'intentos'} para descubrirla.`;
+ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+ function render(){
+   $('left').textContent=remaining; $('used').textContent=guessed.size;
+   $('word').innerHTML='';
+   [...secret].forEach(ch=>{const s=document.createElement('span');s.className='slot';s.textContent=guessed.has(ch)?ch:'';$('word').appendChild(s)});
+   $('keyboard').innerHTML='';
+   letters.forEach(ch=>{const b=document.createElement('button');b.className='key';b.textContent=ch;b.disabled=guessed.has(ch);b.addEventListener('click',()=>guess(ch));$('keyboard').appendChild(b)});
+ }
+ function guess(ch){
+   if(guessed.has(ch)||remaining<=0)return;
+   guessed.add(ch);
+   if(!secret.includes(ch)){remaining--; $('status').textContent='¡Uy! Esa letra no está. ¡Todavía podés!';}
+   else $('status').textContent='¡Bien! Esa letra está en la palabra. 🎄';
+   render();
+   if([...secret].every(c=>guessed.has(c))) finish(true);
+   else if(remaining===0) finish(false);
+ }
+ function finish(win){
+   show('result');$('resultIcon').textContent=win?'🎉🎁':'☃️';
+   $('resultTitle').textContent=win?'¡Lo descubriste!':'¡Se acabaron los intentos!';
+   $('resultMessage').textContent=win?`¡Felicitaciones, ${recipient}! La palabra era ${secret}. ¡Que tengas una Navidad hermosa!`:`¡Esta vez no pudo ser, ${recipient}! La palabra era ${secret}. ¡Que tengas una Navidad hermosa!`;
+   stopMusic();
+ }
+ $('start').addEventListener('click',()=>{show('game');render()});
+ $('again').addEventListener('click',()=>{guessed=new Set();remaining=maxTries;$('status').textContent='Elegí una letra para empezar.';show('game');render()});
+ render();
+ // Melodía original breve, tipo campanitas navideñas; no reproduce una grabación comercial.
+ const melody=[659,659,659,0,659,659,659,0,659,784,523,587,659,0,698,698,698,698,698,659,659,659,659,587,587,659,587,0,784];
+ function playTone(freq){
+   if(!freq||!audioCtx)return;
+   const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+   osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(.07,audioCtx.currentTime+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.28);
+   osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.3);
+ }
+ function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null} $('musicToggle').textContent='♫ Activar villancico'}
+ $('musicToggle').addEventListener('click',async()=>{
+   if(musicTimer){stopMusic();return}
+   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+   await audioCtx.resume();noteIndex=0;
+   musicTimer=setInterval(()=>{playTone(melody[noteIndex%melody.length]);noteIndex++},330);
+   $('musicToggle').textContent='♫ Pausar villancico';
+ });
+ // Soporte para enlaces incompletos: informa y evita un tablero vacío.
+ if(!secret){$('welcomeMessage').textContent='Falta configurar la palabra secreta en el enlace.';$('start').disabled=true}
+})();
+</script>
+</body></html>
